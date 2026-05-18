@@ -53,7 +53,7 @@
 	lf = !git log --pretty=format:'%C("#E5E81C")%h %C("#eeeeee")%s%C("#FA4DE7")%d - %C("#00A0D9")%cn, %C("#04D941")%cr'
 	gromit = !git add --all && git commit --allow-empty-message --no-edit
 [core]
-	editor = cursor -w -n
+	editor = cursor --new-window --wait
 	excludesfile = ~/.gitignore
 	pager = delta
 [help]
@@ -68,13 +68,13 @@
 [merge]
 	tool = cursor
 [mergetool "cursor"]
-	cmd = cursor --wait --merge $MERGED
+	cmd = cursor --new-window --wait --merge $MERGED
 [diff]
 	noprefix = true
 	colorMoved = default
 	tool = cursor
 [difftool "cursor"]
-	cmd = cursor --wait --diff $LOCAL $REMOTE
+	cmd = cursor --new-window --wait --diff $LOCAL $REMOTE
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
