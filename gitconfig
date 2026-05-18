@@ -28,7 +28,24 @@
 	dw = diff --word-diff
 	latest = for-each-ref --sort=-committerdate refs/heads --format='%(committerdate:short) %(refname:short)'
 	bdiff = "!f() { git log $(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@')..$1 --oneline; }; f"
-	cleanb = !git branch --merged $(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@') | grep -v \"\\* $(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@')\" | xargs -n 1 git branch -d
+    cleanb = "!f() { \
+        main=$(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@'); \
+        current=$(git branch --show-current); \
+        if [ \"$current\" != \"$main\" ]; then \
+            echo \"Error: You must be on '$main' branch to run this command. Currently on '$current'.\"; \
+            return 1; \
+        fi; \
+        echo \"Cleaning branches merged into: $main\"; \
+        git for-each-ref --format='%(refname:short)' --merged=\"$main\" refs/heads/ | \
+        grep -v \"^$main$\" | \
+        while IFS= read -r branch; do \
+            if git worktree list | grep -q \"\\[$branch\\]\"; then \
+                echo \"Skipping '$branch' (used by worktree)\"; \
+            else \
+                git branch -d \"$branch\"; \
+            fi; \
+        done; \
+    }; f"
 	upush = push -u
 	fpush = push --force-with-lease
 	stashgrep = "!f() { for i in `git stash list --format=\"%gd\"` ; do git stash show -p $i | grep -H --label=\"$i\" \"$@\" ; done ; }; f"
