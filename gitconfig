@@ -66,15 +66,15 @@
 	clean = git-media-clean %f
 	smudge = git-media-smudge %f
 [merge]
-	tool = cursor
-[mergetool "cursor"]
-	cmd = cursor --new-window --wait --merge $MERGED
+	tool = opendiff
+[mergetool "opendiff"]
+	cmd = opendiff $LOCAL $REMOTE -ancestor $BASE -merge $MERGED | cat
 [diff]
 	noprefix = true
 	colorMoved = default
-	tool = cursor
-[difftool "cursor"]
-	cmd = cursor --new-window --wait --diff $LOCAL $REMOTE
+	tool = opendiff
+[difftool "opendiff"]
+	cmd = opendiff $LOCAL $REMOTE
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
