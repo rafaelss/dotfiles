@@ -22,3 +22,12 @@ ln -nfs $PWD/rspec $HOME/.rspec
 
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 defaults write -g ApplePressAndHoldEnabled -bool false
+
+mkdir -p "$HOME/Library/LaunchAgents"
+
+for plist in $PWD/launchd/*.plist; do
+  name=$(basename "$plist" .plist)
+  cp "$plist" "$HOME/Library/LaunchAgents/$name.plist"
+  launchctl bootout gui/$(id -u)/$name 2>/dev/null || true
+  launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/$name.plist"
+done
