@@ -20,6 +20,11 @@ ln -nfs $PWD/gemrc $HOME/.gemrc
 ln -nfs $PWD/irbrc $HOME/.irbrc
 ln -nfs $PWD/rspec $HOME/.rspec
 
+mkdir -p "$HOME/.omp/agent/extensions"
+for ext in $PWD/omp/extensions/*.ts; do
+  ln -nfs "$ext" "$HOME/.omp/agent/extensions/$(basename "$ext")"
+done
+
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 defaults write -g ApplePressAndHoldEnabled -bool false
 
