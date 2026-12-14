@@ -20,6 +20,10 @@ ln -nfs $PWD/gemrc $HOME/.gemrc
 ln -nfs $PWD/irbrc $HOME/.irbrc
 ln -nfs $PWD/rspec $HOME/.rspec
 
+mkdir -p "$HOME/.config/rex"
+ln -nfs $PWD/rex/init.lua $HOME/.config/rex/init.lua
+bash $PWD/rex/defaults.sh
+
 mkdir -p "$HOME/.omp/agent/extensions"
 for ext in $PWD/omp/extensions/*.ts; do
   ln -nfs "$ext" "$HOME/.omp/agent/extensions/$(basename "$ext")"
