@@ -37,9 +37,13 @@ install_rex() {
 }
 
 install_omp() {
-  mkdir -p "$HOME/.omp/agent/extensions"
+  mkdir -p "$HOME/.omp/agent/extensions" "$HOME/.omp/agent/themes"
+  ln -nfs $PWD/omp/config.yml $HOME/.omp/agent/config.yml
   for ext in $PWD/omp/extensions/*.ts; do
     ln -nfs "$ext" "$HOME/.omp/agent/extensions/$(basename "$ext")"
+  done
+  for theme in $PWD/omp/themes/*.json; do
+    ln -nfs "$theme" "$HOME/.omp/agent/themes/$(basename "$theme")"
   done
 }
 

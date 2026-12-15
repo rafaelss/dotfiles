@@ -1,0 +1,14 @@
+modelRoles:
+  default: anthropic/claude-opus-5-5
+composer:
+  shape: claude
+theme:
+  dark: monokai-pro-machine-darker
+  light: light
+update:
+  auto: false
+setupVersion: 3
+claudeResets:
+  autoRedeem5h: no
+tui:
+  screen: fullscreen
