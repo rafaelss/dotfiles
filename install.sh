@@ -23,7 +23,6 @@ install_zsh() {
 }
 
 install_links() {
-  ln -nfs $PWD/cursor/settings.json $HOME/Library/Application\ Support/Cursor/User/settings.json
   ln -nfs $PWD/gitconfig $HOME/.gitconfig
   ln -nfs $PWD/gemrc $HOME/.gemrc
   ln -nfs $PWD/irbrc $HOME/.irbrc

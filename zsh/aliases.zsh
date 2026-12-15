@@ -1,1 +1,1 @@
-alias e="open $1 -a \"Cursor\""
+alias e="open $1 -a \"Zed\""
