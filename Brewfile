@@ -15,7 +15,6 @@ brew "pwgen"
 
 cask "1password"
 cask "font-hack-nerd-font"
-cask "iterm2"
 cask "raycast"
 cask "slack"
 cask "cursor"
