@@ -1,42 +1,79 @@
 #!/bin/bash
+# Usage: ./install.sh [component ...]
+# Without arguments, installs everything.
 
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-fi
+cd "$(dirname "$0")" || exit 1
 
-zsh -c 'source $HOME/.zshrc; ln -nfs $PWD/zsh/envs.zsh $ZSH_CUSTOM/envs.zsh'
+ALL="brew zsh links rex omp macos launchd"
 
-if [ ! -d /opt/homebrew ]; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
+install_brew() {
+  if [ ! -d /opt/homebrew ]; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
 
-brew bundle --file=$PWD/Brewfile
+  brew bundle --file=$PWD/Brewfile
+}
 
-zsh -c 'source $HOME/.zshrc; ln -nfs $PWD/zsh/mise.zsh $ZSH_CUSTOM/mise.zsh; ln -nfs $PWD/zsh/aliases.zsh $ZSH_CUSTOM/aliases.zsh'
+install_zsh() {
+  if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  fi
 
-ln -nfs $PWD/cursor/settings.json $HOME/Library/Application\ Support/Cursor/User/settings.json
-ln -nfs $PWD/gitconfig $HOME/.gitconfig
-ln -nfs $PWD/gemrc $HOME/.gemrc
-ln -nfs $PWD/irbrc $HOME/.irbrc
-ln -nfs $PWD/rspec $HOME/.rspec
+  zsh -c 'source $HOME/.zshrc; for f in envs mise aliases; do ln -nfs $PWD/zsh/$f.zsh $ZSH_CUSTOM/$f.zsh; done'
+}
 
-mkdir -p "$HOME/.config/rex"
-ln -nfs $PWD/rex/init.lua $HOME/.config/rex/init.lua
-bash $PWD/rex/defaults.sh
+install_links() {
+  ln -nfs $PWD/cursor/settings.json $HOME/Library/Application\ Support/Cursor/User/settings.json
+  ln -nfs $PWD/gitconfig $HOME/.gitconfig
+  ln -nfs $PWD/gemrc $HOME/.gemrc
+  ln -nfs $PWD/irbrc $HOME/.irbrc
+  ln -nfs $PWD/rspec $HOME/.rspec
+}
 
-mkdir -p "$HOME/.omp/agent/extensions"
-for ext in $PWD/omp/extensions/*.ts; do
-  ln -nfs "$ext" "$HOME/.omp/agent/extensions/$(basename "$ext")"
+install_rex() {
+  mkdir -p "$HOME/.config/rex"
+  ln -nfs $PWD/rex/init.lua $HOME/.config/rex/init.lua
+  bash $PWD/rex/defaults.sh
+}
+
+install_omp() {
+  mkdir -p "$HOME/.omp/agent/extensions"
+  for ext in $PWD/omp/extensions/*.ts; do
+    ln -nfs "$ext" "$HOME/.omp/agent/extensions/$(basename "$ext")"
+  done
+}
+
+install_macos() {
+  defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+  defaults write -g ApplePressAndHoldEnabled -bool false
+}
+
+install_launchd() {
+  mkdir -p "$HOME/Library/LaunchAgents"
+
+  for plist in $PWD/launchd/*.plist; do
+    name=$(basename "$plist" .plist)
+    cp "$plist" "$HOME/Library/LaunchAgents/$name.plist"
+    launchctl bootout gui/$(id -u)/$name 2>/dev/null || true
+    launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/$name.plist"
+  done
+}
+
+targets=("$@")
+[ ${#targets[@]} -eq 0 ] && read -ra targets <<< "$ALL"
+
+for t in "${targets[@]}"; do
+  if ! declare -F "install_$t" > /dev/null; then
+    echo "unknown component: $t (available: $ALL)" >&2
+    exit 1
+  fi
 done
 
-defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
-defaults write -g ApplePressAndHoldEnabled -bool false
+PS4='  $ '
 
-mkdir -p "$HOME/Library/LaunchAgents"
-
-for plist in $PWD/launchd/*.plist; do
-  name=$(basename "$plist" .plist)
-  cp "$plist" "$HOME/Library/LaunchAgents/$name.plist"
-  launchctl bootout gui/$(id -u)/$name 2>/dev/null || true
-  launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/$name.plist"
+for t in "${targets[@]}"; do
+  echo "==> $t"
+  set -x
+  "install_$t"
+  { set +x; } 2> /dev/null
 done
