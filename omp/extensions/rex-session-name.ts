@@ -31,9 +31,16 @@ interface ClientList {
 	clients: { client_id: string; info: { kind: string } }[];
 }
 
+interface NewSession {
+	session_id: string;
+	initial_windows: { window_id: string }[];
+}
+
 // Ao iniciar uma sessão omp dentro do Rex, garante uma única sessão do Rex por repositório git:
 // se já existe uma sessão com o nome da pasta do repositório, move esta aba para ela;
-// senão, renomeia a sessão atual.
+// se esta aba é a única da sessão atual, renomeia a sessão;
+// senão, cria uma sessão nova com o nome do repositório e move esta aba para ela,
+// para não roubar a sessão das outras abas.
 export default function (pi: ExtensionAPI) {
 	pi.on("session_start", async (_event, ctx) => {
 		if (!process.env.REX_BLOCK || ctx.agent.kind === "sub") return;
@@ -56,16 +63,27 @@ export default function (pi: ExtensionAPI) {
 			if (!me.session_id || !me.window_id) return;
 
 			const { sessions } = await rexJson<SessionList>("ls");
-			const target = sessions.find(s => s.label === name && s.session_id !== me.session_id);
+			const current = sessions.find(s => s.session_id === me.session_id);
+			if (current?.label === name) return;
 
-			if (!target) {
-				const current = sessions.find(s => s.session_id === me.session_id);
-				if (current?.label !== name) await rex("session", "rename", me.session_id, name);
-				return;
+			const source = await rexJson<WindowList>("window", "ls", "-s", me.session_id);
+			let targetId = sessions.find(s => s.label === name)?.session_id;
+			let placeholderWindowId: string | undefined;
+
+			if (!targetId) {
+				if (source.windows.length <= 1) {
+					await rex("session", "rename", me.session_id, name);
+					return;
+				}
+				// `rex new` sempre cria uma aba com um terminal; ela é fechada depois que esta aba chega.
+				const created = await rexJson<NewSession>("new", name, "--cwd", ctx.cwd);
+				targetId = created.session_id;
+				placeholderWindowId = created.initial_windows[0]?.window_id;
 			}
 
 			const { clients } = await rexJson<ClientList>("client", "ls", "-s", me.session_id);
-			await rex("window", "move", me.window_id, "-s", me.session_id, "--to", target.session_id, "--focus");
+			await rex("window", "move", me.window_id, "-s", me.session_id, "--to", targetId, "--focus");
+			if (placeholderWindowId) await rex("window", "close", placeholderWindowId, "-s", targetId);
 
 			for (const client of clients) {
 				if (client.info.kind !== "app") continue;
@@ -75,7 +93,7 @@ export default function (pi: ExtensionAPI) {
 						client.client_id,
 						"do",
 						"session.select",
-						`session_id=${target.session_id}`,
+						`session_id=${targetId}`,
 						`window_id=${me.window_id}`,
 					);
 				} catch (err) {
@@ -83,8 +101,8 @@ export default function (pi: ExtensionAPI) {
 				}
 			}
 
-			const source = await rexJson<WindowList>("window", "ls", "-s", me.session_id);
-			if (source.windows.length === 0) await rex("kill", me.session_id);
+			const remaining = await rexJson<WindowList>("window", "ls", "-s", me.session_id);
+			if (remaining.windows.length === 0) await rex("kill", me.session_id);
 		} catch (err) {
 			ctx.ui.notify(`rex: falha ao organizar a sessão "${name}": ${(err as Error).message}`, "warning");
 		}
