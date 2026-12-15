@@ -1,17 +1,6 @@
 [user]
 	name = rafaelss
 	email = rafael.ssouza@gmail.com
-[color]
-	status = auto
-	branch = auto
-	ui = true
-[color "diff"]
-	commit = green
-	meta = yellow
-	frag = cyan
-	old = red bold
-	new = green bold
-	whitespace = red reverse
 [alias]
 	sh = !git-sh
 	ci = commit
@@ -53,9 +42,8 @@
 	lf = !git log --pretty=format:'%C("#E5E81C")%h %C("#eeeeee")%s%C("#FA4DE7")%d - %C("#00A0D9")%cn, %C("#04D941")%cr'
 	gromit = !git add --all && git commit --allow-empty-message --no-edit
 [core]
-	editor = cursor --new-window --wait
+	editor = zed --new --wait
 	excludesfile = ~/.gitignore
-	pager = delta
 [help]
 	autocorrect = 1
 [branch]
@@ -82,18 +70,18 @@
 	process = git-lfs filter-process
 [http "https://git.e5o5.flynnhub.com"]
 	sslCAInfo = /Users/rafael/.flynn/ca-certs/flynn-1486318333.pem
-[color "diff-highlight"]
-	oldNormal = red bold
-	oldHighlight = red bold 52
-	newNormal = green bold
-	newHighlight = green bold 22
 [init]
 	defaultBranch = main
-[interactive]
-	diffFilter = delta --color-only
-[delta]
-	navigate = true
-[url "ssh://git@gitlab.olist.io/"]
-	insteadOf = https://gitlab.olist.io
 [pull]
 	rebase = true
+[mergetool]
+	keepBackup = false
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+# Machine-specific settings (e.g. work identities), not versioned.
+[include]
+	path = ~/.gitconfig-work
