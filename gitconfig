@@ -68,8 +68,6 @@
 	smudge = git-lfs smudge -- %f
 	required = true
 	process = git-lfs filter-process
-[http "https://git.e5o5.flynnhub.com"]
-	sslCAInfo = /Users/rafael/.flynn/ca-certs/flynn-1486318333.pem
 [init]
 	defaultBranch = main
 [pull]
