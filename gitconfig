@@ -54,9 +54,9 @@
 	clean = git-media-clean %f
 	smudge = git-media-smudge %f
 [merge]
-	tool = opendiff
-[mergetool "opendiff"]
-	cmd = opendiff $LOCAL $REMOTE -ancestor $BASE -merge $MERGED | cat
+	tool = winc
+[mergetool "winc"]
+	cmd = winc -w -m \"$LOCAL\" \"$REMOTE\" \"$BASE\" \"$MERGED\"
 [diff]
 	noprefix = true
 	colorMoved = default
